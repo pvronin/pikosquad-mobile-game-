@@ -252,7 +252,9 @@ object PikoWorldLevels {
             keyX = 1240f, keyY = 420f, doorX = 1790f, doorY = 538f,
             platforms = listOf(
                 floor("f1", 0f, 1900f),
+                PlatformDef("tunnel_left", 520f, 300f, 26f, 250f),
                 PlatformDef("low_roof", 520f, 550f, 330f, 26f),
+                PlatformDef("tunnel_right", 824f, 300f, 26f, 250f),
                 ledge("key_step", 1150f, 465f, 210f)
             ),
             scalePads = listOf(
@@ -299,7 +301,7 @@ object PikoWorldLevels {
                 floor("f2", 1500f, 460f)
             ),
             gravityPads = listOf(
-                GravityPadDef("flip_up", 560f, 596f, targetInverted = true),
+                GravityPadDef("flip_up", 560f, 536f, targetInverted = true),
                 GravityPadDef("flip_down", 1450f, 84f, targetInverted = false)
             )
         ),
