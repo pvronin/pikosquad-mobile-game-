@@ -19,9 +19,13 @@ import kotlin.math.abs
 class PikoPhysicsAndCatalogTest {
 
     @Test
-    fun catalogHasAll5Seasons20LevelsAndPicoPark2Mechanics() {
+    fun catalogHasAll5Seasons30LevelsAndPicoPark2Mechanics() {
         assertEquals(5, LevelCatalog.seasons.size)
-        assertEquals(20, LevelCatalog.levels.size)
+        assertEquals(30, LevelCatalog.levels.size)
+        // Each season now has a 6-stage arc
+        for (s in LevelCatalog.seasons) {
+            assertEquals(6, LevelCatalog.levelsForSeason(s.id).size)
+        }
         assertEquals(12, CosmeticCatalog.characters.map { it.id }.distinct().size)
         assertEquals(12, CosmeticCatalog.colors.map { it.id }.distinct().size)
         assertEquals(12, CosmeticCatalog.accessories.map { it.id }.distinct().size)
@@ -38,6 +42,12 @@ class PikoPhysicsAndCatalogTest {
         assertTrue(LevelCatalog.levels.any { l -> l.hazards.any { it.type == HazardType.LASER_V } })
         assertTrue(LevelCatalog.levels.any { l -> l.portals.isNotEmpty() })
         assertTrue(LevelCatalog.levels.any { l -> l.gravityPads.isNotEmpty() })
+
+        // New expansion mechanics inspired by Pico Park worlds 3 & 5 and Pico Park 2
+        assertTrue(LevelCatalog.levels.any { l -> l.platforms.any { it.type == PlatformType.CONVEYOR } })
+        assertTrue(LevelCatalog.levels.any { it.timeLimitMs > 0L })
+        assertTrue(LevelCatalog.levels.any { it.allForOne })
+        assertTrue(LevelCatalog.levels.any { it.darkMode?.nonLethalFlash == true })
     }
 
     @Test
@@ -199,5 +209,163 @@ class PikoPhysicsAndCatalogTest {
         }
         val afterRem = cbState.counterBlocks.first { it.id == "cb_1" }.remainingCount
         assertTrue("Landing on counter block should decrement remainingCount ($initialRem -> $afterRem)", afterRem < initialRem)
+    }
+
+    @Test
+    fun conveyorBeltCarriesPlayerAndBallAlongBeltDirection() {
+        val engine = GamePhysicsEngine()
+        val level = LevelDefinition(
+            id = "test_conveyor",
+            seasonId = "s1",
+            stageNumber = 1,
+            titleFa = "Conveyor",
+            hintFa = "",
+            worldWidth = 1600f,
+            spawnX = 100f,
+            spawnY = 540f,
+            keyX = 1400f,
+            keyY = 540f,
+            doorX = 1500f,
+            doorY = 538f,
+            platforms = listOf(
+                PlatformDef("floor", 0f, 620f, 1600f, 100f),
+                PlatformDef("belt", 400f, 560f, 500f, 26f, PlatformType.CONVEYOR, beltSpeed = 150f)
+            ),
+            balls = listOf(com.example.model.BallDef("b1", 500f, 540f))
+        )
+        val p1 = PlayerState("p1", "Rider", "cat", "orange", "none", x = 500f, y = 514f)
+        var state = engine.createInitialState(level, listOf(p1)).copy(players = listOf(p1))
+
+        // Idle rider on the belt should be carried rightward without any input
+        repeat(60) {
+            state = engine.step(state, level, emptyMap(), 0.016f)
+        }
+        assertTrue("Idle player should ride the conveyor rightward", state.players.first().x > 540f)
+        assertTrue("Ball touching the belt should gain rightward velocity", state.balls.first().x > 520f)
+    }
+
+    @Test
+    fun timeLimitResetsWholeLevelWhenClockRunsOut() {
+        val engine = GamePhysicsEngine()
+        val level = LevelDefinition(
+            id = "test_timelimit",
+            seasonId = "s2",
+            stageNumber = 1,
+            titleFa = "Race",
+            hintFa = "",
+            worldWidth = 1200f,
+            spawnX = 100f,
+            spawnY = 540f,
+            keyX = 900f,
+            keyY = 560f,
+            doorX = 1050f,
+            doorY = 538f,
+            timeLimitMs = 1000L,
+            platforms = listOf(PlatformDef("floor", 0f, 620f, 1200f, 100f))
+        )
+        val p1 = PlayerState("p1", "Runner", "cat", "orange", "none", x = 100f, y = 574f)
+        var state = engine.createInitialState(level, listOf(p1))
+
+        // Move right and grab some progress
+        repeat(30) {
+            state = engine.step(state, level, mapOf("p1" to PlayerInput(moveDir = 1)), 0.016f)
+        }
+        assertTrue(state.players.first().x > 140f)
+        // Advance past the 1000ms limit without clearing
+        repeat(50) {
+            state = engine.step(state, level, emptyMap(), 0.016f)
+        }
+        assertTrue("Level should reset to spawn after timeout", state.players.first().x < 200f)
+        assertTrue("Timer restarts from zero after reset", state.elapsedMs < 1000L)
+        assertEquals(1, state.deathCount)
+        assertTrue(state.sfxEvents.contains(com.example.model.GameSfxEvent.TIME_UP))
+    }
+
+    @Test
+    fun allForOneOnlyMovesActivePlayerAndRotatesControl() {
+        val engine = GamePhysicsEngine()
+        val level = LevelDefinition(
+            id = "test_afo",
+            seasonId = "s5",
+            stageNumber = 1,
+            titleFa = "AllForOne",
+            hintFa = "",
+            worldWidth = 1400f,
+            spawnX = 100f,
+            spawnY = 540f,
+            keyX = 1200f,
+            keyY = 560f,
+            doorX = 1300f,
+            doorY = 538f,
+            allForOne = true,
+            allForOneSwitchMs = 1000L,
+            platforms = listOf(PlatformDef("floor", 0f, 620f, 1400f, 100f))
+        )
+        val p1 = PlayerState("p1", "First", "cat", "orange", "none", x = 100f, y = 574f)
+        val p2 = PlayerState("p2", "Second", "koala", "blue", "none", x = 160f, y = 574f)
+        var state = engine.createInitialState(level, listOf(p1, p2)).copy(players = listOf(p1, p2))
+
+        // Both hold RIGHT, but only the first active player may move
+        repeat(40) {
+            state = engine.step(
+                state, level,
+                mapOf("p1" to PlayerInput(moveDir = 1), "p2" to PlayerInput(moveDir = 1)),
+                0.016f
+            )
+        }
+        val first = state.players.first { it.id == "p1" }
+        val second = state.players.first { it.id == "p2" }
+        assertTrue("Active player should move", first.x > 200f)
+        assertTrue("Inactive player must stay put", second.x < 200f)
+
+        // After the switch interval, control must rotate to the second player
+        repeat(40) {
+            state = engine.step(
+                state, level,
+                mapOf("p1" to PlayerInput(moveDir = 1), "p2" to PlayerInput(moveDir = 1)),
+                0.016f
+            )
+        }
+        val firstLater = state.players.first { it.id == "p1" }
+        val secondLater = state.players.first { it.id == "p2" }
+        assertTrue("Control should rotate: second player now moves", secondLater.x > 200f)
+        assertTrue("First player should be frozen after rotation", firstLater.x < first.x + 5f)
+    }
+
+    @Test
+    fun memoryFlashHidesScreenButNeverPunishesMovement() {
+        val engine = GamePhysicsEngine()
+        val level = LevelDefinition(
+            id = "test_memory",
+            seasonId = "s3",
+            stageNumber = 1,
+            titleFa = "Memory",
+            hintFa = "",
+            worldWidth = 1400f,
+            spawnX = 80f,
+            spawnY = 540f,
+            keyX = 1100f,
+            keyY = 560f,
+            doorX = 1250f,
+            doorY = 538f,
+            darkMode = DarkModeDef(
+                alwaysDark = false,
+                watcherCycle = true,
+                darkDurationMs = 400L,
+                warningMs = 200L,
+                lightDurationMs = 900L,
+                nonLethalFlash = true
+            ),
+            platforms = listOf(PlatformDef("floor", 0f, 620f, 1400f, 100f))
+        )
+        val p1 = PlayerState("p1", "Memo", "ghost", "obsidian", "none", x = 80f, y = 574f)
+        var state = engine.createInitialState(level, listOf(p1))
+
+        // Keep moving through dark AND light phases — memory flash must never zap
+        repeat(200) {
+            state = engine.step(state, level, mapOf("p1" to PlayerInput(moveDir = 1)), 0.016f)
+        }
+        assertTrue("Memory-flash stage must never punish movement", state.players.first().alive)
+        assertTrue("Player should traverse the whole level", state.players.first().x > 1000f)
     }
 }
