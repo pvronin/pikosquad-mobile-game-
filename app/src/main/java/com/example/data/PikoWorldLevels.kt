@@ -184,7 +184,7 @@ object PikoWorldLevels {
         LevelDefinition(
             id = "s3_l2", seasonId = "s3", stageNumber = 2,
             titleFa = "لیزر را خاموش کن",
-            hintFa = "در تاریکی از راه باریک عبور کنید؛ نفر اول دکمه را نگه دارد تا نفر دوم از لیزر رد شود.",
+            hintFa = "در تاریکی از راه باریک عبور کنید؛ یک نفر کلید دکمه را فعال کند تا لیزر برای همه خاموش شود.",
             worldWidth = 1900f, spawnX = 70f, spawnY = 540f,
             keyX = 1320f, keyY = 360f, doorX = 1780f, doorY = 538f,
             darkMode = DarkModeDef(alwaysDark = true),
@@ -252,7 +252,7 @@ object PikoWorldLevels {
             keyX = 1240f, keyY = 420f, doorX = 1790f, doorY = 538f,
             platforms = listOf(
                 floor("f1", 0f, 1900f),
-                PlatformDef("low_roof", 520f, 500f, 330f, 26f),
+                PlatformDef("low_roof", 520f, 550f, 330f, 26f),
                 ledge("key_step", 1150f, 465f, 210f)
             ),
             scalePads = listOf(
@@ -292,7 +292,8 @@ object PikoWorldLevels {
             worldWidth = 1960f, spawnX = 70f, spawnY = 540f,
             keyX = 1360f, keyY = 95f, doorX = 1830f, doorY = 538f,
             platforms = listOf(
-                floor("f1", 0f, 520f), ledge("mid", 650f, 500f, 210f),
+                floor("f1", 0f, 520f), ledge("gravity_step", 520f, 560f, 110f),
+                ledge("mid", 650f, 500f, 210f), ledge("ceiling_entry", 520f, 220f, 380f),
                 PlatformDef("ceiling_a", 900f, 40f, 650f, 44f),
                 ledge("ceiling_step", 1120f, 125f, 170f),
                 floor("f2", 1500f, 460f)
@@ -326,9 +327,9 @@ object PikoWorldLevels {
             worldWidth = 1960f, spawnX = 70f, spawnY = 540f,
             keyX = 1320f, keyY = 390f, doorX = 1850f, doorY = 538f,
             platforms = listOf(
-                floor("f1", 0f, 1960f), PlatformDef("mini_roof", 470f, 520f, 320f, 26f),
-                ledge("key_shelf", 1190f, 430f, 260f)
-            ),
+                floor("f1", 0f, 1960f), PlatformDef("mini_roof", 470f, 550f, 320f, 26f),
+                ledge("key_shelf", 1190f, 430f, 260f),
+                ),
             scalePads = listOf(
                 ScalePadDef("mini", 350f, 598f, targetScale = 0.55f),
                 ScalePadDef("giant", 900f, 598f, targetScale = 1.5f),
