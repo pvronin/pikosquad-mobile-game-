@@ -200,4 +200,41 @@ class PikoPhysicsAndCatalogTest {
         val afterRem = cbState.counterBlocks.first { it.id == "cb_1" }.remainingCount
         assertTrue("Landing on counter block should decrement remainingCount ($initialRem -> $afterRem)", afterRem < initialRem)
     }
+
+    @Test
+    fun rebuiltWorldCampaignHasUniqueStagesAndResolvablePuzzleTargets() {
+        assertEquals(20, LevelCatalog.levels.size)
+        assertEquals(5, LevelCatalog.seasons.size)
+        assertEquals(20, LevelCatalog.levels.map { it.id }.distinct().size)
+
+        LevelCatalog.seasons.forEach { season ->
+            val stages = LevelCatalog.levelsForSeason(season.id)
+            assertEquals("Each season must contain four ordered stages", listOf(1, 2, 3, 4), stages.map { it.stageNumber })
+        }
+
+        LevelCatalog.levels.forEach { level ->
+            assertTrue("${level.id}: world width must be positive", level.worldWidth > 0f)
+            assertTrue("${level.id}: spawn must be inside world", level.spawnX in 0f..level.worldWidth)
+            assertTrue("${level.id}: key must be inside world", level.keyX in 0f..level.worldWidth)
+            assertTrue("${level.id}: door must be inside world", level.doorX in 0f..level.worldWidth)
+
+            val gateIds = level.gates.map { it.id }.toSet()
+            val hazardIds = level.hazards.map { it.id }.toSet()
+            level.buttons.forEach { button ->
+                assertTrue("${level.id}: button points to missing gate", gateIds.containsAll(button.targetGateIds))
+                assertTrue("${level.id}: button points to missing hazard", hazardIds.containsAll(button.disablesHazardIds))
+            }
+            level.ballGoals.forEach { goal ->
+                assertTrue("${level.id}: ball goal points to missing gate", gateIds.containsAll(goal.targetGateIds))
+                assertTrue("${level.id}: ball goal points to missing hazard", hazardIds.containsAll(goal.disablesHazardIds))
+            }
+            level.platforms.forEach { platform ->
+                assertTrue("${level.id}/${platform.id}: platform starts outside world", platform.x >= 0f)
+                assertTrue("${level.id}/${platform.id}: platform exceeds world width", platform.x + platform.width <= level.worldWidth)
+            }
+            level.gates.forEach { gate ->
+                assertTrue("${level.id}/${gate.id}: gate exceeds world width", gate.x >= 0f && gate.x + gate.width <= level.worldWidth)
+            }
+        }
+    }
 }
