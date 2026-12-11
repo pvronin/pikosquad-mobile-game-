@@ -199,8 +199,9 @@ object PikoWorldLevels {
             worldWidth = 1880f, spawnX = 70f, spawnY = 540f,
             keyX = 1040f, keyY = 300f, doorX = 1740f, doorY = 538f,
             platforms = listOf(
-                floor("f1", 0f, 520f), ledge("lift", 560f, 560f, 150f, PlatformType.MOVING, MoveAxis.VERTICAL, 210f, 1.15f),
-                ledge("upper_a", 800f, 390f, 180f), ledge("upper_key", 1010f, 350f, 210f),
+                floor("f1", 0f, 520f), ledge("lift_step", 420f, 540f, 120f),
+                ledge("lift", 560f, 470f, 150f, PlatformType.MOVING, MoveAxis.VERTICAL, 120f, 1.15f),
+                ledge("upper_a", 800f, 430f, 180f), ledge("upper_key", 1010f, 350f, 210f),
                 ledge("return_lift", 1300f, 470f, 140f, PlatformType.MOVING, MoveAxis.VERTICAL, 130f, 1.55f),
                 floor("f2", 1450f, 430f)
             )
@@ -252,9 +253,9 @@ object PikoWorldLevels {
             keyX = 1240f, keyY = 420f, doorX = 1790f, doorY = 538f,
             platforms = listOf(
                 floor("f1", 0f, 1900f),
-                PlatformDef("tunnel_left", 520f, 300f, 26f, 250f),
+                PlatformDef("tunnel_left", 520f, 300f, 26f, 276f),
                 PlatformDef("low_roof", 520f, 550f, 330f, 26f),
-                PlatformDef("tunnel_right", 824f, 300f, 26f, 250f),
+                PlatformDef("tunnel_right", 824f, 300f, 26f, 276f),
                 ledge("key_step", 1150f, 465f, 210f)
             ),
             scalePads = listOf(
@@ -297,7 +298,6 @@ object PikoWorldLevels {
                 floor("f1", 0f, 520f), ledge("gravity_step", 520f, 560f, 110f),
                 ledge("mid", 650f, 500f, 210f), ledge("ceiling_entry", 520f, 220f, 380f),
                 PlatformDef("ceiling_a", 900f, 40f, 650f, 44f),
-                ledge("ceiling_step", 1120f, 125f, 170f),
                 floor("f2", 1500f, 460f)
             ),
             gravityPads = listOf(
@@ -329,7 +329,9 @@ object PikoWorldLevels {
             worldWidth = 1960f, spawnX = 70f, spawnY = 540f,
             keyX = 1320f, keyY = 390f, doorX = 1850f, doorY = 538f,
             platforms = listOf(
-                floor("f1", 0f, 1960f), PlatformDef("mini_roof", 470f, 550f, 320f, 26f),
+                floor("f1", 0f, 1960f), PlatformDef("mini_left", 470f, 300f, 26f, 276f),
+                PlatformDef("mini_roof", 470f, 550f, 320f, 26f),
+                PlatformDef("mini_right", 764f, 300f, 26f, 276f),
                 ledge("key_shelf", 1190f, 430f, 260f),
                 ),
             scalePads = listOf(
