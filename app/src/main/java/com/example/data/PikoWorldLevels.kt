@@ -27,7 +27,7 @@ object PikoWorldLevels {
         LevelDefinition(
             id = "s1_l1", seasonId = "s1", stageNumber = 1,
             titleFa = "نردبانِ آدم‌ها",
-            hintFa = "برای رسیدن به سکو، روی سر هم‌تیمی بایستید؛ نفر بالا کلید را می‌گیرد و بعد جایش را عوض کنید.",
+            hintFa = "جعبه را روی صفحه فشار بگذارید تا پل ظاهر شود؛ بعد با کمک هم از جعبه برای رسیدن به سکوی کلید استفاده کنید.",
             worldWidth = 1840f, spawnX = 70f, spawnY = 540f,
             keyX = 1050f, keyY = 315f, doorX = 1730f, doorY = 538f,
             platforms = listOf(
@@ -35,7 +35,10 @@ object PikoWorldLevels {
                 ledge("step_b", 700f, 455f, 160f), ledge("key_shelf", 930f, 350f, 250f),
                 floor("f_finish", 1230f, 610f)
             ),
-            hazards = listOf(HazardDef("pit_teach", 472f, 680f, 36f, 24f, HazardType.SPIKE))
+            boxes = listOf(PushBoxDef("bridge_crate", 260f, 564f, width = 56f, height = 56f, requiredPlayers = 2)),
+            buttons = listOf(ButtonDef("bridge_plate", 350f, 608f, width = 72f, requiredPlayers = 2, isToggle = false, targetGateIds = listOf("bridge_s1"))),
+            gates = listOf(GateDef("bridge_s1", 470f, 620f, 330f, 26f, startsOpen = false, isBridge = true)),
+            hazards = listOf(HazardDef("pit_teach", 472f, 680f, 328f, 24f, HazardType.SPIKE))
         ),
         LevelDefinition(
             id = "s1_l2", seasonId = "s1", stageNumber = 2,
