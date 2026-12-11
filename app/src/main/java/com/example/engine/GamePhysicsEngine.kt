@@ -1234,3 +1234,4 @@ class GamePhysicsEngine {
         val bounceVelocity: Float = -820f,
         val isCounterBlock: Boolean = false
     )
+}
