@@ -29,7 +29,8 @@ enum class PlatformType {
     MOVING,
     BOUNCE,
     FLIP_A,
-    FLIP_B
+    FLIP_B,
+    CONVEYOR
 }
 
 enum class MoveAxis {
@@ -48,7 +49,8 @@ data class PlatformDef(
     val moveAxis: MoveAxis = MoveAxis.NONE,
     val moveRange: Float = 0f,
     val moveSpeed: Float = 1.4f,
-    val bounceVelocity: Float = -820f
+    val bounceVelocity: Float = -820f,
+    val beltSpeed: Float = 0f
 )
 
 data class ButtonDef(
@@ -174,7 +176,10 @@ data class DarkModeDef(
     val watcherCycle: Boolean = false,
     val darkDurationMs: Long = 3400L,
     val lightDurationMs: Long = 2000L,
-    val warningMs: Long = 650L
+    val warningMs: Long = 650L,
+    // Pico Park 2 style "memory flash": screen hides with the same cycle but
+    // moving while visible is NOT punished — navigate from memory instead.
+    val nonLethalFlash: Boolean = false
 )
 
 data class LevelDefinition(
@@ -205,6 +210,11 @@ data class LevelDefinition(
     val counterBlocks: List<CounterBlockDef> = emptyList(),
     val tetherMaxDist: Float? = null,
     val darkMode: DarkModeDef? = null,
+    // Pico Park "World 3: Time limit" — level auto-resets when the timer runs out
+    val timeLimitMs: Long = 0L,
+    // Pico Park "World 5: All for one" — control rotates between players
+    val allForOne: Boolean = false,
+    val allForOneSwitchMs: Long = 4200L,
     val rewardCoins: Int = 45
 )
 
@@ -323,7 +333,8 @@ enum class GameSfxEvent {
     LIGHT_ON,
     LIGHT_OFF,
     POOF,
-    STAGE_CLEAR
+    STAGE_CLEAR,
+    TIME_UP
 }
 
 data class GameWorldState(

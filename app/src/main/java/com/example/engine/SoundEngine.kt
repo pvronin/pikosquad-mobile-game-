@@ -39,6 +39,7 @@ class SoundEngine {
                 GameSfxEvent.LIGHT_OFF -> playSweep(440f, 300f, 90, 0.18f)
                 GameSfxEvent.POOF -> playSweep(260f, 95f, 160, 0.24f)
                 GameSfxEvent.STAGE_CLEAR -> playChord(listOf(523f, 659f, 784f, 1046f), 110)
+                GameSfxEvent.TIME_UP -> playChord(listOf(330f, 233f, 165f), 130)
             }
         }
     }
