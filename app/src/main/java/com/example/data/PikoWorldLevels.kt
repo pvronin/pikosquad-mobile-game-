@@ -109,6 +109,7 @@ object PikoWorldLevels {
             keyX = 1270f, keyY = 390f, doorX = 1760f, doorY = 538f,
             platforms = listOf(
                 floor("ice_start", 0f, 680f, PlatformType.ICE),
+                ledge("ice_step", 740f, 540f, 120f),
                 ledge("goal_shelf", 920f, 470f, 220f),
                 ledge("key_shelf", 1200f, 420f, 190f),
                 floor("ice_finish", 1430f, 450f, PlatformType.ICE)
@@ -137,14 +138,14 @@ object PikoWorldLevels {
             titleFa = "یخِ دونفره",
             hintFa = "روی یخ شتاب می‌گیرید؛ هم‌تیمی باید جلوی سر خوردن شما را بگیرد تا هر دو روی سکو بمانید.",
             worldWidth = 1900f, spawnX = 70f, spawnY = 540f,
-            keyX = 1170f, keyY = 280f, doorX = 1780f, doorY = 538f,
+            keyX = 1170f, keyY = 295f, doorX = 1780f, doorY = 538f,
             tetherMaxDist = 195f,
             platforms = listOf(
                 floor("ice_a", 0f, 350f, PlatformType.ICE),
                 ledge("ice_flip_a", 390f, 555f, 160f, PlatformType.FLIP_A),
                 ledge("ice_flip_b", 580f, 485f, 160f, PlatformType.FLIP_B),
                 ledge("ice_rest", 770f, 455f, 240f, PlatformType.ICE),
-                ledge("ice_key", 1080f, 315f, 210f),
+                ledge("ice_key", 1080f, 330f, 210f),
                 floor("ice_b", 1320f, 580f, PlatformType.ICE)
             ),
             hazards = listOf(HazardDef("ice_chasm", 355f, 680f, 960f, 24f, HazardType.SPIKE))
@@ -191,7 +192,7 @@ object PikoWorldLevels {
             worldWidth = 1900f, spawnX = 70f, spawnY = 540f,
             keyX = 1320f, keyY = 360f, doorX = 1780f, doorY = 538f,
             darkMode = DarkModeDef(alwaysDark = true),
-            platforms = listOf(floor("f1", 0f, 1900f), ledge("laser_step", 1040f, 455f, 240f), ledge("key_step", 1270f, 390f, 180f)),
+            platforms = listOf(floor("f1", 0f, 1900f), ledge("approach_step", 700f, 540f, 150f), ledge("laser_step", 1040f, 455f, 240f), ledge("key_step", 1270f, 390f, 180f)),
             buttons = listOf(ButtonDef("dark_switch", 720f, 608f, requiredPlayers = 2, isToggle = true, disablesHazardIds = listOf("dark_laser"))),
             hazards = listOf(HazardDef("dark_laser", 900f, 440f, 18f, 180f, HazardType.LASER_V))
         ),
@@ -259,6 +260,7 @@ object PikoWorldLevels {
                 PlatformDef("tunnel_left", 520f, 300f, 26f, 276f),
                 PlatformDef("low_roof", 520f, 550f, 330f, 26f),
                 PlatformDef("tunnel_right", 824f, 300f, 26f, 276f),
+                ledge("weight_step", 930f, 540f, 130f),
                 ledge("key_step", 1150f, 465f, 210f)
             ),
             scalePads = listOf(
@@ -335,6 +337,8 @@ object PikoWorldLevels {
                 floor("f1", 0f, 1960f), PlatformDef("mini_left", 470f, 300f, 26f, 276f),
                 PlatformDef("mini_roof", 470f, 550f, 320f, 26f),
                 PlatformDef("mini_right", 764f, 300f, 26f, 276f),
+                ledge("growth_step", 900f, 540f, 130f),
+                ledge("roof_step", 1050f, 480f, 130f),
                 ledge("key_shelf", 1190f, 430f, 260f),
                 ),
             scalePads = listOf(
