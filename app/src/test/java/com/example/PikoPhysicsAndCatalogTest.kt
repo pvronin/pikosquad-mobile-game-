@@ -206,6 +206,7 @@ class PikoPhysicsAndCatalogTest {
         assertEquals(20, LevelCatalog.levels.size)
         assertEquals(5, LevelCatalog.seasons.size)
         assertEquals(20, LevelCatalog.levels.map { it.id }.distinct().size)
+        assertTrue("The campaign should teach movable crate cooperation", LevelCatalog.levels.any { it.boxes.isNotEmpty() })
 
         LevelCatalog.seasons.forEach { season ->
             val stages = LevelCatalog.levelsForSeason(season.id)
