@@ -115,6 +115,19 @@ fun GameScreen(
     val totalCount = worldState.players.size.coerceAtLeast(1)
     val hudAlpha = profile.hudOpacity.coerceIn(0.15f, 1.0f)
 
+    // Pico Park "All for one": control rotates among alive players on a fixed clock
+    val allForOneActiveId = if (level.allForOne) {
+        val eligible = worldState.players.filter { it.alive && !it.inDoor }
+        if (eligible.isEmpty()) {
+            null
+        } else {
+            eligible[((worldState.elapsedMs / level.allForOneSwitchMs.coerceAtLeast(500L)).toInt()) % eligible.size].id
+        }
+    } else {
+        null
+    }
+    val allForOneActiveName = worldState.players.find { it.id == allForOneActiveId }?.name ?: ""
+
     Box(modifier = Modifier.fillMaxSize()) {
         // Main 2D Game Canvas
         Canvas(modifier = Modifier.fillMaxSize()) {
@@ -298,6 +311,7 @@ fun GameScreen(
                         PlatformType.CRUMBLING -> Color(0xFFBC6C25)
                         PlatformType.MOVING -> Color(0xFF4361EE)
                         PlatformType.BOUNCE -> Color(0xFF2EC4B6)
+                        PlatformType.CONVEYOR -> Color(0xFF455A64)
                         else -> Color(season.blockColorHex)
                     }
                     val shade = when (pDef.type) {
@@ -305,6 +319,7 @@ fun GameScreen(
                         PlatformType.CRUMBLING -> Color(0xFF7F4F24)
                         PlatformType.MOVING -> Color(0xFF3A0CA3)
                         PlatformType.BOUNCE -> Color(0xFF1A968A)
+                        PlatformType.CONVEYOR -> Color(0xFF263238)
                         else -> Color(season.blockShadeHex)
                     }
                     val shake = if (pDef.type == PlatformType.CRUMBLING && rt.crumbleTimerMs > 0L) {
@@ -337,6 +352,22 @@ fun GameScreen(
                             end = Offset(rt.x + pDef.width - 12f, rt.y + 6f),
                             strokeWidth = 3f
                         )
+                    }
+                    if (pDef.type == PlatformType.CONVEYOR) {
+                        // Animated chevrons flowing along the belt direction
+                        val chevCol = Color(0xFF90A4AE)
+                        val dir = if (pDef.beltSpeed >= 0f) 1f else -1f
+                        val animOffset = ((worldState.elapsedMs / 14L) % 26L).toFloat()
+                        val chevY = rt.y + pDef.height * 0.5f
+                        var chX = rt.x - animOffset
+                        while (chX < rt.x + pDef.width + 12f) {
+                            if (chX > rt.x - 12f) {
+                                val tipX = chX + 10f * dir
+                                drawLine(chevCol, Offset(chX, chevY - 6f), Offset(tipX, chevY), strokeWidth = 3f)
+                                drawLine(chevCol, Offset(chX, chevY + 6f), Offset(tipX, chevY), strokeWidth = 3f)
+                            }
+                            chX += 26f
+                        }
                     }
                 }
 
@@ -553,6 +584,24 @@ fun GameScreen(
                         drawCircle(PikoBlue, radius = 4.5f, center = Offset(ax, ay))
                     }
 
+                    // All-for-one: bright turn marker (crown arrow) over the active player
+                    if (p.id == allForOneActiveId) {
+                        val mx = p.x + p.width * 0.5f
+                        val my = if (p.gravityInverted) p.y + p.height + 22f else p.y - 24f
+                        val crownPath = Path().apply {
+                            moveTo(mx - 15f, my + if (p.gravityInverted) -8f else 8f)
+                            lineTo(mx - 15f, my)
+                            lineTo(mx - 7.5f, my + if (p.gravityInverted) 8f else -8f)
+                            lineTo(mx, my)
+                            lineTo(mx + 7.5f, my + if (p.gravityInverted) 8f else -8f)
+                            lineTo(mx + 15f, my)
+                            lineTo(mx + 15f, my + if (p.gravityInverted) -8f else 8f)
+                            close()
+                        }
+                        drawPath(crownPath, PikoYellow)
+                        drawPath(crownPath, PikoInk, style = Stroke(width = 2.2f))
+                    }
+
                     drawPicoCat(
                         x = p.x,
                         y = p.y,
@@ -587,6 +636,9 @@ fun GameScreen(
                         val maskAlpha = if (worldState.lightWarning) {
                             val flick = ((worldState.elapsedMs / 90L) % 2L == 0L)
                             if (flick) 0.45f else 0.80f
+                        } else if (darkDef.nonLethalFlash) {
+                            // Pico Park 2 "memory flash": total blackout, no spotlights!
+                            0.97f
                         } else if (darkDef.alwaysDark) {
                             0.93f
                         } else {
@@ -598,32 +650,41 @@ fun GameScreen(
                             size = Size(viewWorldWidth, level.worldHeight)
                         )
                         // Punch soft spotlight holes around players, key, door, & hazards
-                        for (p in worldState.players) {
-                            if (!p.alive || p.inDoor) continue
-                            val pc = Offset(p.x + p.width * 0.5f, p.y + p.height * 0.5f)
-                            drawSpotlightHole(pc, 130f)
-                        }
-                        if (!worldState.key.doorUnlocked) {
-                            drawSpotlightHole(Offset(worldState.key.x + 16f, worldState.key.y + 16f), 78f)
-                        }
-                        drawSpotlightHole(
-                            Offset(level.doorX + GamePhysicsEngine.DOOR_WIDTH * 0.5f, level.doorY + GamePhysicsEngine.DOOR_HEIGHT * 0.5f),
-                            95f
-                        )
-                        for (sp in level.scalePads) {
-                            drawSpotlightHole(Offset(sp.x + sp.width * 0.5f, sp.y + sp.height * 0.5f), 58f)
-                        }
-                        for (h in level.hazards) {
-                            if (worldState.hazardActive[h.id] == true && h.type != HazardType.SPIKE) {
-                                drawSpotlightHole(Offset(h.x + h.width * 0.5f, h.y + h.height * 0.5f), 70f)
+                        // (memory-flash stages stay pitch black on purpose!)
+                        if (!darkDef.nonLethalFlash) {
+                            for (p in worldState.players) {
+                                if (!p.alive || p.inDoor) continue
+                                val pc = Offset(p.x + p.width * 0.5f, p.y + p.height * 0.5f)
+                                drawSpotlightHole(pc, 130f)
+                            }
+                            if (!worldState.key.doorUnlocked) {
+                                drawSpotlightHole(Offset(worldState.key.x + 16f, worldState.key.y + 16f), 78f)
+                            }
+                            drawSpotlightHole(
+                                Offset(level.doorX + GamePhysicsEngine.DOOR_WIDTH * 0.5f, level.doorY + GamePhysicsEngine.DOOR_HEIGHT * 0.5f),
+                                95f
+                            )
+                            for (sp in level.scalePads) {
+                                drawSpotlightHole(Offset(sp.x + sp.width * 0.5f, sp.y + sp.height * 0.5f), 58f)
+                            }
+                            for (h in level.hazards) {
+                                if (worldState.hazardActive[h.id] == true && h.type != HazardType.SPIKE) {
+                                    drawSpotlightHole(Offset(h.x + h.width * 0.5f, h.y + h.height * 0.5f), 70f)
+                                }
                             }
                         }
                         canvas.restore()
                     }
                 } else if (darkDef?.watcherCycle == true && worldState.lightsOn) {
                     // Subtle floodlight glare when Watcher Eye is ON!
+                    // Memory-flash stages get a bright white "memorize!" flash instead
+                    val glareColor = if (darkDef.nonLethalFlash) {
+                        Color.White.copy(alpha = 0.30f)
+                    } else {
+                        Color(0xFFFFD166).copy(alpha = 0.14f)
+                    }
                     drawRect(
-                        color = Color(0xFFFFD166).copy(alpha = 0.14f),
+                        color = glareColor,
                         topLeft = Offset(cameraX, 0f),
                         size = Size(viewWorldWidth, level.worldHeight)
                     )
@@ -699,10 +760,15 @@ fun GameScreen(
 
             // Compact Top-Center Watcher Lamp Indicator (ONLY on Watcher Light stages!)
             if (level.darkMode?.watcherCycle == true) {
+                val memoryFlash = level.darkMode.nonLethalFlash
                 val (badgeColor, icon, label) = when {
-                    worldState.lightWarning -> Triple(PikoOrange, Icons.Filled.Warning, "توقف...")
-                    worldState.lightsOn -> Triple(PikoCoral, Icons.Filled.Visibility, "روشن! ایست!")
-                    else -> Triple(Color(0xFF1D3557), Icons.Filled.NightlightRound, "تاریک: حرکت!")
+                    worldState.lightWarning -> Triple(PikoOrange, Icons.Filled.Warning, "آماده باش...")
+                    worldState.lightsOn ->
+                        if (memoryFlash) Triple(PikoBlue, Icons.Filled.Visibility, "نگاه کن! حفظ کن")
+                        else Triple(PikoCoral, Icons.Filled.Visibility, "روشن! ایست!")
+                    else ->
+                        if (memoryFlash) Triple(Color(0xFF1D3557), Icons.Filled.NightlightRound, "تاریک! با حافظه برو")
+                        else Triple(Color(0xFF1D3557), Icons.Filled.NightlightRound, "تاریک: حرکت!")
                 }
                 Surface(
                     shape = RoundedCornerShape(50),
@@ -719,6 +785,64 @@ fun GameScreen(
                         Icon(icon, contentDescription = label, tint = Color.White, modifier = Modifier.size(14.dp))
                         Text(
                             text = label,
+                            style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
+                            color = Color.White
+                        )
+                    }
+                }
+            }
+
+            // Top-Center All-for-One Turn Badge (Pico Park "World 5" rotating control)
+            if (allForOneActiveId != null && !worldState.stageCleared) {
+                Surface(
+                    shape = RoundedCornerShape(50),
+                    color = PikoYellow.copy(alpha = 0.92f),
+                    modifier = Modifier
+                        .align(Alignment.TopCenter)
+                        .border(1.5.dp, PikoInk, RoundedCornerShape(50))
+                ) {
+                    Row(
+                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(5.dp)
+                    ) {
+                        Icon(Icons.Filled.EmojiEvents, contentDescription = "نوبت", tint = PikoInk, modifier = Modifier.size(14.dp))
+                        Text(
+                            text = "نوبت: $allForOneActiveName",
+                            style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
+                            color = PikoInk
+                        )
+                    }
+                }
+            }
+
+            // Top-Center Countdown Timer (Pico Park "World 3" time-limit stages)
+            if (level.timeLimitMs > 0L && !worldState.stageCleared) {
+                val remainingMs = (level.timeLimitMs - worldState.elapsedMs).coerceAtLeast(0L)
+                val secs = (remainingMs + 999L) / 1000L
+                val urgent = remainingMs <= 10_000L
+                val pulseDim = urgent && (worldState.elapsedMs / 400L) % 2L == 0L
+                Surface(
+                    shape = RoundedCornerShape(50),
+                    color = (if (urgent) PikoCoral else Color(0xFF1D3557)).copy(alpha = if (pulseDim) 0.60f else 0.92f),
+                    modifier = Modifier
+                        .align(Alignment.TopCenter)
+                        .padding(top = if (level.darkMode?.watcherCycle == true || allForOneActiveId != null) 38.dp else 0.dp)
+                        .border(1.5.dp, Color.White, RoundedCornerShape(50))
+                ) {
+                    Row(
+                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(5.dp)
+                    ) {
+                        Icon(
+                            Icons.Filled.Warning,
+                            contentDescription = "زمان",
+                            tint = Color.White,
+                            modifier = Modifier.size(14.dp)
+                        )
+                        Text(
+                            text = "زمان: $secs",
                             style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
                             color = Color.White
                         )
