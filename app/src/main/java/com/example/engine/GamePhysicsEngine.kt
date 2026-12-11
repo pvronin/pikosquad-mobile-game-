@@ -128,6 +128,29 @@ class GamePhysicsEngine {
         val newElapsed = state.elapsedMs + dtMs
         val sfx = mutableListOf<GameSfxEvent>()
 
+        // Pico Park "World 3" Time Limit: whole level retries when clock runs out
+        if (level.timeLimitMs > 0L && newElapsed >= level.timeLimitMs && !state.stageCleared) {
+            return createInitialState(level, state.players).copy(
+                deathCount = state.deathCount + 1,
+                sfxEvents = listOf(GameSfxEvent.TIME_UP)
+            )
+        }
+
+        // Pico Park "World 5: All for one" — only the active player responds to
+        // inputs; control rotates among alive players every allForOneSwitchMs.
+        val effectiveInputs: Map<String, PlayerInput> = if (level.allForOne) {
+            val eligible = state.players.filter { it.alive && !it.inDoor }
+            if (eligible.isEmpty()) {
+                inputs
+            } else {
+                val switchMs = level.allForOneSwitchMs.coerceAtLeast(500L)
+                val activeId = eligible[((newElapsed / switchMs).toInt()) % eligible.size].id
+                inputs.mapValues { (pid, inp) -> if (pid == activeId) inp else PlayerInput() }
+            }
+        } else {
+            inputs
+        }
+
         // 0. Dark Mode & Watcher Light state
         var lightsOn = state.lightsOn
         var lightWarning = state.lightWarning
@@ -147,7 +170,7 @@ class GamePhysicsEngine {
                 if (!state.lightWarning && lightWarning) sfx.add(GameSfxEvent.LIGHT_WARN)
                 if (!state.lightsOn && lightsOn) sfx.add(GameSfxEvent.LIGHT_ON)
                 if (state.lightsOn && !lightsOn && !lightWarning) sfx.add(GameSfxEvent.LIGHT_OFF)
-                if (lightsOn && (t - lightStart) >= 140L) {
+                if (lightsOn && (t - lightStart) >= 140L && !darkDef.nonLethalFlash) {
                     watcherActiveZap = true
                 }
             }
@@ -243,7 +266,7 @@ class GamePhysicsEngine {
         for (i in players.indices) {
             val p = players[i]
             if (!p.alive || p.inDoor) continue
-            val input = inputs[p.id] ?: PlayerInput()
+            val input = effectiveInputs[p.id] ?: PlayerInput()
             if (input.jumpJustPressed && p.onGround) {
                 anyJumped = true
                 break
@@ -318,7 +341,7 @@ class GamePhysicsEngine {
             var p = players[i]
             if (!p.alive || p.inDoor) continue
 
-            val input = inputs[p.id] ?: PlayerInput()
+            val input = effectiveInputs[p.id] ?: PlayerInput()
             val portalCd = (p.portalCooldownMs - dtMs).coerceAtLeast(0L)
             val gravCd = (p.gravityCooldownMs - dtMs).coerceAtLeast(0L)
             val scaleCd = (p.scaleCooldownMs - dtMs).coerceAtLeast(0L)
@@ -341,18 +364,23 @@ class GamePhysicsEngine {
                 }
             }
 
+            // Conveyor belts carry grounded players along the belt direction
+            val beltVx = if (p.onGround) {
+                conveyorSpeedAt(p.x, p.y + p.height, p.width, level)
+            } else 0f
+
             // Horizontal velocity
             val moveSpeed = when {
                 p.scaleFactor < 0.8f -> MOVE_SPEED * 0.92f
                 p.scaleFactor > 1.25f -> MOVE_SPEED * 0.90f
                 else -> MOVE_SPEED
             }
-            val targetVx = input.moveDir * moveSpeed + windFx * 0.25f
+            val targetVx = input.moveDir * moveSpeed + windFx * 0.25f + beltVx
             val newVx = if (p.onIce) {
                 val accel = if (input.moveDir != 0) 9.5f * dt else 1.8f * dt
                 p.vx + (targetVx - p.vx) * accel.coerceAtMost(1f)
             } else {
-                if (input.moveDir != 0) targetVx else windFx * 0.22f
+                if (input.moveDir != 0) targetVx else windFx * 0.22f + beltVx
             }
 
             val facing = when {
@@ -400,7 +428,7 @@ class GamePhysicsEngine {
             var pushLeft = 0
             for (p in players) {
                 if (!p.alive || p.inDoor) continue
-                val input = inputs[p.id] ?: PlayerInput()
+                val input = effectiveInputs[p.id] ?: PlayerInput()
                 val vertOverlap = p.y + p.height > box.y + 6f && p.y < box.y + box.height - 6f
                 if (vertOverlap) {
                     val weight = when {
@@ -423,7 +451,9 @@ class GamePhysicsEngine {
                 else -> 0f
             }
             var bvy = (box.vy + GRAVITY * dt).coerceAtMost(MAX_FALL_SPEED)
-            var bx = (box.x + bvx * dt).coerceIn(0f, level.worldWidth - box.width)
+            // Conveyor belts slide resting boxes along the belt direction
+            val boxBeltVx = conveyorSpeedAt(box.x, box.y + box.height, box.width, level)
+            var bx = (box.x + (bvx + boxBeltVx) * dt).coerceIn(0f, level.worldWidth - box.width)
             for (solid in activeSolids) {
                 if (rectsOverlap(bx, box.y, box.width, box.height, solid.x, solid.y, solid.w, solid.h)) {
                     if (bvx > 0) bx = solid.x - box.width
@@ -795,6 +825,15 @@ class GamePhysicsEngine {
                     }
                 }
 
+                // Conveyor belts drag balls touching the belt surface
+                for (c in level.platforms) {
+                    if (c.type == PlatformType.CONVEYOR &&
+                        rectsOverlap(bx - b.radius, by - b.radius, b.radius * 2f, b.radius * 2f, c.x, c.y - 6f, c.width, c.height + 10f)
+                    ) {
+                        bvx += c.beltSpeed * 2.4f * dt
+                    }
+                }
+
                 bvy = (bvy + GRAVITY * dt).coerceIn(-920f, MAX_FALL_SPEED)
                 bx += bvx * dt
                 by += bvy * dt
@@ -1019,7 +1058,7 @@ class GamePhysicsEngine {
         for (i in players.indices) {
             val p = players[i]
             if (!p.alive || p.inDoor) continue
-            val input = inputs[p.id] ?: PlayerInput()
+            val input = effectiveInputs[p.id] ?: PlayerInput()
             val outOfBounds = p.y > level.worldHeight + 80f || p.y < -180f
             val hitHazard = level.hazards.any { h ->
                 (hazardActiveMap[h.id] == true) &&
@@ -1152,6 +1191,17 @@ class GamePhysicsEngine {
         return p.copy(x = nx.coerceIn(0f, worldWidth - p.width), y = ny)
     }
 
+    private fun conveyorSpeedAt(feetX: Float, feetY: Float, width: Float, level: LevelDefinition): Float {
+        for (c in level.platforms) {
+            if (c.type != PlatformType.CONVEYOR) continue
+            val horizOverlap = feetX + width > c.x + 4f && feetX < c.x + c.width - 4f
+            if (horizOverlap && feetY >= c.y - 8f && feetY <= c.y + 14f) {
+                return c.beltSpeed
+            }
+        }
+        return 0f
+    }
+
     private fun isStandingOn(p: PlayerState, sx: Float, sy: Float, sw: Float, sh: Float): Boolean {
         val horiz = p.x + p.width - 4f > sx && p.x + 4f < sx + sw
         return if (!p.gravityInverted) {
@@ -1184,4 +1234,3 @@ class GamePhysicsEngine {
         val bounceVelocity: Float = -820f,
         val isCounterBlock: Boolean = false
     )
-}
