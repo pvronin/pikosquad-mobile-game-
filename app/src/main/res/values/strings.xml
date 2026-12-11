@@ -1,0 +1,10 @@
+<resources>
+    <string name="app_name">PikoSquad</string>
+    <string name="home_subtitle">پلتفرمر معمایی و همکاری چندنفره</string>
+    <string name="btn_play_solo">بازی تک‌نفره</string>
+    <string name="btn_multiplayer">چندنفره لوکال (Wi-Fi / هات‌اسپات)</string>
+    <string name="btn_shop">فروشگاه کاراکتر</string>
+    <string name="btn_settings">تنظیمات</string>
+    <string name="settings_show_names_title">نمایش نام بالای سر بازیکن‌ها</string>
+    <string name="settings_show_names_desc">تنظیم شخصی: فقط روی صفحه گوشی خودتان اعمال می‌شود</string>
+</resources>

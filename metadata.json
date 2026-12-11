@@ -1,0 +1,6 @@
+{
+  "name": "PikoSquad",
+  "description": "Cooperative landscape 2D puzzle platformer with local Wi-Fi & hotspot multiplayer, seasonal mechanics, and character customization shop.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
