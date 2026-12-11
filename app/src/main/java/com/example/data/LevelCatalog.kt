@@ -27,8 +27,8 @@ object LevelCatalog {
             id = "s1",
             number = 1,
             titleFa = "فصل ۱: کلاسیک و همبستگی",
-            subtitleFa = "پرش متناوب، طناب تیمی و بلوک شمارشی",
-            mechanicHighlightFa = "بلوک‌های قرمز/آبی با هر پرش جابه‌جا می‌شوند و طناب هم‌تیمی‌ها را به هم وصل می‌کند!",
+            subtitleFa = "پرش متناوب، طناب تیمی، بلوک شمارشی و نوار نقاله",
+            mechanicHighlightFa = "نوار نقاله‌ها شما را می‌کشند، بلوک‌های قرمز/آبی با هر پرش عوض می‌شوند و طناب تیم را به هم می‌چسباند!",
             theme = SeasonTheme.CLASSIC_MEADOW,
             accentColorHex = 0xFFFF9F1CL,
             bgTopHex = 0xFFFFFDF5L,
@@ -40,8 +40,8 @@ object LevelCatalog {
             id = "s2",
             number = 2,
             titleFa = "فصل ۲: پارک توپ و یخ",
-            subtitleFa = "فوتبال پلتفرمی، فنر، یخ و طوفان",
-            mechanicHighlightFa = "توپ جهنده را با پاس‌کاری و فنر وارد سبد هدف کنید تا دروازه‌ها باز شوند!",
+            subtitleFa = "فوتبال پلتفرمی، فنر، یخ، طوفان و مسابقه با زمان",
+            mechanicHighlightFa = "توپ را با فنر وارد سبد کنید و مرحله دوی یخی را قبل از پایان زمان تمام کنید!",
             theme = SeasonTheme.FROST_WIND,
             accentColorHex = 0xFF00BBF9L,
             bgTopHex = 0xFFF2FAFFL,
@@ -53,8 +53,8 @@ object LevelCatalog {
             id = "s3",
             number = 3,
             titleFa = "فصل ۳: بازی نور و سایه",
-            subtitleFa = "چراغ خاموش (حرکت فقط در تاریکی) و لیزر",
-            mechanicHighlightFa = "وقتی چشم ناظر روشن است حرکت نکنید! فقط در تاریکی بدوید و بپرید!",
+            subtitleFa = "چراغ خاموش، لیزر و فلش حافظه پیکو پارک ۲",
+            mechanicHighlightFa = "وقتی چشم ناظر روشن است حرکت نکنید! در «فلش حافظه» مسیر را در چند ثانیه نور بسپارید!",
             theme = SeasonTheme.LASER_FACTORY,
             accentColorHex = 0xFFFF595EL,
             bgTopHex = 0xFFFFF5F6L,
@@ -66,8 +66,8 @@ object LevelCatalog {
             id = "s4",
             number = 4,
             titleFa = "فصل ۴: دنیای کوچک، غول و پورتال",
-            subtitleFa = "تغییر اندازه موشی و غول‌پیکر، جاذبه معکوس",
-            mechanicHighlightFa = "برای رد شدن از سوراخ موش کوچک شوید و برای دکمه‌های سنگین غول شوید!",
+            subtitleFa = "تغییر اندازه، پورتال، جاذبه معکوس و سقف نقاله‌ای",
+            mechanicHighlightFa = "کوچک شوید، از پورتال بگذرید، روی سقف نقاله‌ای راه بروید و غول شوید!",
             theme = SeasonTheme.GRAVITY_PORTALS,
             accentColorHex = 0xFF8338ECL,
             bgTopHex = 0xFFF7F2FFL,
@@ -79,8 +79,8 @@ object LevelCatalog {
             id = "s5",
             number = 5,
             titleFa = "فصل ۵: آخرین پارک (چالش نهایی)",
-            subtitleFa = "ترکیب طناب، تاریکی، توپ، تغییر اندازه و جاذبه",
-            mechanicHighlightFa = "آزمون نهایی پیکو: ترکیب تمام مکانیک‌های خلاقانه در مراحل افسانه‌ای!",
+            subtitleFa = "ترکیب همه مکانیک‌ها + کنترل نوبتی «یکی برای همه»",
+            mechanicHighlightFa = "آزمون نهایی پیکو: طناب، ناظر، نقاله، پورتال و کنترل نوبتی در یک مرحله افسانه‌ای با مهلت زمانی!",
             theme = SeasonTheme.DARK_TETHER,
             accentColorHex = 0xFF2EC4B6L,
             bgTopHex = 0xFFEEF7F6L,
@@ -227,6 +227,65 @@ object LevelCatalog {
                 GateDef("g_s1_4", 1745f, 450f, 24f, 170f, startsOpen = false, isBridge = false, colorHex = 0xFFFF9F1CL)
             )
         ),
+        LevelDefinition(
+            id = "s1_l5",
+            seasonId = "s1",
+            stageNumber = 5,
+            titleFa = "کارخانه نوار نقاله",
+            hintFa = "نوار نقاله شما را می‌کشد! با جریان بخزید، خلاف آن بدوید و از روی تیغه‌ها نپرید",
+            worldWidth = 2040f,
+            spawnX = 70f,
+            spawnY = 540f,
+            keyX = 1000f,
+            keyY = 336f,
+            doorX = 1880f,
+            doorY = 538f,
+            rewardCoins = 55,
+            platforms = listOf(
+                PlatformDef("f1", 0f, 620f, 480f, 100f),
+                // Belts over a spike pit: ride, fight upstream, ride again
+                PlatformDef("conv_a", 480f, 560f, 300f, 26f, PlatformType.CONVEYOR, beltSpeed = 120f),
+                PlatformDef("conv_b", 860f, 500f, 300f, 26f, PlatformType.CONVEYOR, beltSpeed = -120f),
+                PlatformDef("conv_c", 1240f, 560f, 300f, 26f, PlatformType.CONVEYOR, beltSpeed = 120f),
+                PlatformDef("p_key_s1_5", 950f, 380f, 170f, 26f, PlatformType.SOLID),
+                PlatformDef("f2", 1540f, 620f, 500f, 100f)
+            ),
+            hazards = listOf(
+                HazardDef("sp_conv", 480f, 680f, 1060f, 24f, HazardType.SPIKE)
+            )
+        ),
+        LevelDefinition(
+            id = "s1_l6",
+            seasonId = "s1",
+            stageNumber = 6,
+            titleFa = "برج همکاری",
+            hintFa = "با فنر و پرش دوبله (یا روی شانه هم‌تیمی!) بالای برج بروید، بلوک را بشکنید و کلید را بردارید",
+            worldWidth = 2140f,
+            spawnX = 70f,
+            spawnY = 540f,
+            keyX = 1220f,
+            keyY = 216f,
+            doorX = 1990f,
+            doorY = 538f,
+            rewardCoins = 60,
+            platforms = listOf(
+                PlatformDef("f1", 0f, 620f, 400f, 100f),
+                PlatformDef("b_tower", 300f, 594f, 110f, 26f, PlatformType.BOUNCE, bounceVelocity = -900f),
+                PlatformDef("tw_l1", 430f, 530f, 150f, 26f),
+                PlatformDef("tw_l2", 640f, 440f, 150f, 26f),
+                PlatformDef("tw_l3", 850f, 350f, 160f, 26f),
+                PlatformDef("tw_l4", 1060f, 260f, 220f, 26f),
+                PlatformDef("tw_d1", 1330f, 350f, 150f, 26f),
+                PlatformDef("tw_d2", 1520f, 470f, 150f, 26f),
+                PlatformDef("f2", 1660f, 620f, 480f, 100f)
+            ),
+            counterBlocks = listOf(
+                CounterBlockDef("cb_tower", 1120f, 202f, width = 62f, height = 58f, targetCount = 3, colorHex = 0xFFFFCA3AL)
+            ),
+            hazards = listOf(
+                HazardDef("sp_tower", 400f, 680f, 1260f, 24f, HazardType.SPIKE)
+            )
+        ),
 
         // ================= SEASON 2: BALL PARK, FROST & WIND =================
         LevelDefinition(
@@ -363,6 +422,70 @@ object LevelCatalog {
             ),
             gates = listOf(
                 GateDef("gate_storm", 1840f, 450f, 28f, 170f, startsOpen = false, isBridge = false, colorHex = 0xFF00BBF9L)
+            )
+        ),
+        LevelDefinition(
+            id = "s2_l5",
+            seasonId = "s2",
+            stageNumber = 5,
+            titleFa = "دوی یخی با زمان",
+            hintFa = "مهلت محدود است! با باد پشتیبانی بدوید، از آسانسور متحرک بگذرید و کلید را بگیرید",
+            worldWidth = 2100f,
+            spawnX = 70f,
+            spawnY = 540f,
+            keyX = 1620f,
+            keyY = 424f,
+            doorX = 1920f,
+            doorY = 538f,
+            timeLimitMs = 32000L,
+            rewardCoins = 55,
+            platforms = listOf(
+                PlatformDef("f1", 0f, 620f, 700f, 100f, PlatformType.ICE),
+                PlatformDef("mov_race", 760f, 560f, 150f, 26f, PlatformType.MOVING, MoveAxis.HORIZONTAL, moveRange = 300f, moveSpeed = 1.7f),
+                PlatformDef("f2", 1400f, 620f, 700f, 100f, PlatformType.ICE),
+                PlatformDef("p_key_race", 1560f, 470f, 170f, 26f, PlatformType.SOLID)
+            ),
+            windZones = listOf(
+                WindZoneDef("w_tailwind", 150f, 300f, 1150f, 320f, forceX = 300f, forceY = 0f)
+            ),
+            hazards = listOf(
+                HazardDef("sp_race", 700f, 680f, 700f, 24f, HazardType.SPIKE)
+            )
+        ),
+        LevelDefinition(
+            id = "s2_l6",
+            seasonId = "s2",
+            stageNumber = 6,
+            titleFa = "فوتبال کارخانه",
+            hintFa = "توپ را روی نوار نقاله بیندازید تا خودش با فنر داخل سبد پرتاب شود، سپس از لیزر عبور کنید",
+            worldWidth = 2040f,
+            spawnX = 70f,
+            spawnY = 540f,
+            keyX = 1560f,
+            keyY = 382f,
+            doorX = 1860f,
+            doorY = 538f,
+            rewardCoins = 60,
+            platforms = listOf(
+                PlatformDef("f1", 0f, 620f, 2040f, 100f),
+                // Ball delivery line: belt feeds the ball into the vertical bounce goal
+                PlatformDef("belt_fb", 250f, 580f, 500f, 40f, PlatformType.CONVEYOR, beltSpeed = 130f),
+                PlatformDef("b_fb", 800f, 594f, 120f, 26f, PlatformType.BOUNCE, bounceVelocity = -900f),
+                // Key climb beyond the gate
+                PlatformDef("p1_fb", 1300f, 520f, 140f, 26f),
+                PlatformDef("p2_fb", 1500f, 430f, 150f, 26f)
+            ),
+            ballGoals = listOf(
+                BallGoalDef("g_fb", 805f, 390f, width = 110f, height = 56f, targetGateIds = listOf("gate_fb"), colorHex = 0xFF2EC4B6L)
+            ),
+            balls = listOf(
+                BallDef("ball_fb", 200f, 550f, radius = 24f, bounciness = 0.74f, colorHex = 0xFFFF595EL)
+            ),
+            hazards = listOf(
+                HazardDef("las_fb", 1420f, 450f, 18f, 170f, HazardType.LASER_V, cycleOnMs = 1300L, cycleOffMs = 1400L)
+            ),
+            gates = listOf(
+                GateDef("gate_fb", 1180f, 440f, 28f, 180f, startsOpen = false, isBridge = false, colorHex = 0xFF2EC4B6L)
             )
         ),
 
@@ -503,6 +626,81 @@ object LevelCatalog {
                 HazardDef("sp_s3_4", 430f, 680f, 1180f, 24f, HazardType.SPIKE)
             )
         ),
+        LevelDefinition(
+            id = "s3_l5",
+            seasonId = "s3",
+            stageNumber = 5,
+            titleFa = "فلش حافظه",
+            hintFa = "صفحه فقط چند لحظه نمایان می‌شود! مسیر را حفظ کنید و روی سکوهای شکننده با احتیاظ بپرید",
+            worldWidth = 2100f,
+            spawnX = 70f,
+            spawnY = 540f,
+            keyX = 1100f,
+            keyY = 274f,
+            doorX = 1950f,
+            doorY = 538f,
+            rewardCoins = 60,
+            darkMode = DarkModeDef(
+                alwaysDark = false,
+                watcherCycle = true,
+                darkDurationMs = 2800L,
+                warningMs = 400L,
+                lightDurationMs = 1300L,
+                nonLethalFlash = true
+            ),
+            platforms = listOf(
+                PlatformDef("f1", 0f, 620f, 420f, 100f),
+                PlatformDef("mem_c1", 460f, 560f, 130f, 26f, PlatformType.CRUMBLING),
+                PlatformDef("mem_c2", 650f, 470f, 130f, 26f, PlatformType.CRUMBLING),
+                PlatformDef("mem_c3", 840f, 380f, 130f, 26f, PlatformType.CRUMBLING),
+                PlatformDef("p_key_mem", 1040f, 320f, 180f, 26f),
+                PlatformDef("mem_c4", 1300f, 400f, 140f, 26f, PlatformType.CRUMBLING),
+                PlatformDef("mem_isl", 1500f, 480f, 200f, 26f),
+                PlatformDef("f2", 1740f, 620f, 360f, 100f)
+            ),
+            hazards = listOf(
+                HazardDef("sp_mem", 430f, 680f, 1300f, 24f, HazardType.SPIKE),
+                HazardDef("las_mem", 1262f, 430f, 18f, 190f, HazardType.LASER_V, cycleOnMs = 1300L, cycleOffMs = 1500L)
+            )
+        ),
+        LevelDefinition(
+            id = "s3_l6",
+            seasonId = "s3",
+            stageNumber = 6,
+            titleFa = "ناظر کارخانه",
+            hintFa = "فقط در تاریکی حرکت کنید! نوار نقاله و پل‌های متناوب در نور خاموش هم کار می‌کنند",
+            worldWidth = 2060f,
+            spawnX = 70f,
+            spawnY = 540f,
+            keyX = 990f,
+            keyY = 554f,
+            doorX = 1920f,
+            doorY = 538f,
+            rewardCoins = 65,
+            darkMode = DarkModeDef(
+                alwaysDark = false,
+                watcherCycle = true,
+                darkDurationMs = 3000L,
+                warningMs = 700L,
+                lightDurationMs = 1700L
+            ),
+            platforms = listOf(
+                PlatformDef("f1", 0f, 620f, 500f, 100f),
+                PlatformDef("conv_w", 520f, 560f, 300f, 26f, PlatformType.CONVEYOR, beltSpeed = 110f),
+                PlatformDef("pocket_w", 880f, 600f, 260f, 26f),
+                PlatformDef("fa_w", 920f, 480f, 150f, 26f, PlatformType.FLIP_A),
+                PlatformDef("fb_w", 1120f, 400f, 150f, 26f, PlatformType.FLIP_B),
+                PlatformDef("p_sw_w", 1330f, 330f, 170f, 26f),
+                PlatformDef("f2", 1540f, 620f, 520f, 100f)
+            ),
+            buttons = listOf(
+                ButtonDef("b_w", 1380f, 318f, width = 66f, requiredPlayers = 1, isToggle = true, disablesHazardIds = listOf("las_door_w"), colorHex = 0xFF2EC4B6L)
+            ),
+            hazards = listOf(
+                HazardDef("sp_w", 520f, 680f, 1020f, 24f, HazardType.SPIKE),
+                HazardDef("las_door_w", 1640f, 400f, 18f, 220f, HazardType.LASER_V)
+            )
+        ),
 
         // ================= SEASON 4: SHRINK, GIANT, PORTALS & GRAVITY =================
         LevelDefinition(
@@ -635,6 +833,82 @@ object LevelCatalog {
                 HazardDef("las_c_s4", 1190f, 84f, 18f, 140f, HazardType.LASER_V, cycleOnMs = 1100L, cycleOffMs = 1500L)
             )
         ),
+        LevelDefinition(
+            id = "s4_l5",
+            seasonId = "s4",
+            stageNumber = 5,
+            titleFa = "سقف نقاله‌ای وارونه",
+            hintFa = "جاذبه را وارونه کنید و روی سقف راه بروید! نوارهای نقاله سقفی شما را می‌رسانند و از لیزر افقی جاخالی بدهید",
+            worldWidth = 2100f,
+            spawnX = 70f,
+            spawnY = 540f,
+            keyX = 1340f,
+            keyY = 104f,
+            doorX = 1950f,
+            doorY = 538f,
+            rewardCoins = 60,
+            platforms = listOf(
+                PlatformDef("f1", 0f, 620f, 460f, 100f),
+                PlatformDef("ceil_a", 420f, 60f, 340f, 30f, PlatformType.CONVEYOR, beltSpeed = 120f),
+                PlatformDef("ceil_b", 820f, 60f, 300f, 30f, PlatformType.CONVEYOR, beltSpeed = -120f),
+                PlatformDef("ceil_solid", 1180f, 60f, 380f, 30f, PlatformType.SOLID),
+                PlatformDef("f2", 1400f, 620f, 700f, 100f)
+            ),
+            gravityPads = listOf(
+                GravityPadDef("gp_up_c", 300f, 596f, targetInverted = true),
+                GravityPadDef("gp_down_c", 1480f, 84f, targetInverted = false)
+            ),
+            hazards = listOf(
+                HazardDef("las_h_c", 940f, 180f, 140f, 18f, HazardType.LASER_H, cycleOnMs = 1200L, cycleOffMs = 1400L),
+                HazardDef("sp_c", 460f, 680f, 940f, 24f, HazardType.SPIKE)
+            )
+        ),
+        LevelDefinition(
+            id = "s4_l6",
+            seasonId = "s4",
+            stageNumber = 6,
+            titleFa = "غول و پورتال",
+            hintFa = "کوچک شوید و توپ را وارد پورتال کنید تا در گاوصندوق گل بزند؛ سپس غول شوید و جعبه سنگین را بکشید!",
+            worldWidth = 2120f,
+            spawnX = 70f,
+            spawnY = 540f,
+            keyX = 1660f,
+            keyY = 570f,
+            doorX = 2020f,
+            doorY = 538f,
+            rewardCoins = 65,
+            platforms = listOf(
+                PlatformDef("f1", 0f, 620f, 2120f, 100f),
+                PlatformDef("low_tun", 540f, 280f, 320f, 306f),
+                PlatformDef("v_l", 1050f, 240f, 26f, 380f),
+                PlatformDef("v_r", 1420f, 240f, 26f, 380f),
+                PlatformDef("v_top", 1050f, 240f, 396f, 26f),
+                PlatformDef("v_floor", 1076f, 520f, 344f, 26f)
+            ),
+            portals = listOf(
+                PortalPairDef("port_in", ax = 980f, ay = 560f, bx = 1150f, by = 455f, colorHex = 0xFF8338ECL),
+                PortalPairDef("port_out", ax = 1360f, ay = 450f, bx = 1560f, by = 560f, colorHex = 0xFF00BBF9L)
+            ),
+            scalePads = listOf(
+                ScalePadDef("sp_mini_v", 380f, 598f, targetScale = 0.55f),
+                ScalePadDef("sp_giant_v", 1620f, 598f, targetScale = 1.45f)
+            ),
+            balls = listOf(
+                BallDef("ball_v", 200f, 550f, radius = 24f, bounciness = 0.74f, colorHex = 0xFFFF595EL)
+            ),
+            ballGoals = listOf(
+                BallGoalDef("goal_v", 1230f, 464f, width = 76f, height = 56f, disablesHazardIds = listOf("las_door_v"), colorHex = 0xFF2EC4B6L)
+            ),
+            boxes = listOf(
+                PushBoxDef("bx_heavy_v", 1750f, 558f, width = 62f, height = 62f, requiredPlayers = 2)
+            ),
+            buttons = listOf(
+                ButtonDef("b_heavy_v", 1900f, 608f, width = 80f, requiredPlayers = 2, isToggle = false, disablesHazardIds = listOf("las_door_v"), colorHex = 0xFF8338ECL)
+            ),
+            hazards = listOf(
+                HazardDef("las_door_v", 1950f, 400f, 18f, 220f, HazardType.LASER_V)
+            )
+        ),
 
         // ================= SEASON 5: LAST PARK (GRAND MASHUP) =================
         LevelDefinition(
@@ -756,8 +1030,8 @@ object LevelCatalog {
             id = "s5_l4",
             seasonId = "s5",
             stageNumber = 4,
-            titleFa = "آخرین پارک: آزمون افسانه‌ای",
-            hintFa = "شاهکار پایانی: طناب، تغییر اندازه، پورتال، توپ، جاذبه معکوس و خروج باشکوه!",
+            titleFa = "گذرگاه همه‌چیز",
+            hintFa = "طناب، تغییر اندازه، پورتال، توپ، جاذبه معکوس — آماده باشید، آزمون واقعی در انتظار است!",
             worldWidth = 2420f,
             spawnX = 60f,
             spawnY = 540f,
@@ -792,6 +1066,91 @@ object LevelCatalog {
             hazards = listOf(
                 HazardDef("sp_fin", 530f, 680f, 370f, 24f, HazardType.SPIKE),
                 HazardDef("las_fin", 2130f, 400f, 18f, 220f, HazardType.LASER_V, cycleOnMs = 1100L, cycleOffMs = 1500L)
+            )
+        ),
+        LevelDefinition(
+            id = "s5_l5",
+            seasonId = "s5",
+            stageNumber = 5,
+            titleFa = "یکی برای همه",
+            hintFa = "کنترل نوبتی است! فقط گربه تاج‌دار حرکت می‌کند — نوبت را با هماهنگی پشت سر بگذارید",
+            worldWidth = 1960f,
+            spawnX = 70f,
+            spawnY = 540f,
+            keyX = 1080f,
+            keyY = 232f,
+            doorX = 1800f,
+            doorY = 538f,
+            allForOne = true,
+            allForOneSwitchMs = 4200L,
+            rewardCoins = 65,
+            platforms = listOf(
+                PlatformDef("f1", 0f, 620f, 380f, 100f),
+                PlatformDef("fa_afo", 420f, 540f, 150f, 26f, PlatformType.FLIP_A),
+                PlatformDef("fb_afo", 620f, 450f, 150f, 26f, PlatformType.FLIP_B),
+                PlatformDef("fa2_afo", 820f, 360f, 150f, 26f, PlatformType.FLIP_A),
+                PlatformDef("p_key_afo", 1020f, 280f, 180f, 26f),
+                PlatformDef("d_afo", 1300f, 420f, 150f, 26f),
+                PlatformDef("f2", 1500f, 620f, 460f, 100f)
+            ),
+            hazards = listOf(
+                HazardDef("sp_afo", 390f, 680f, 1100f, 24f, HazardType.SPIKE)
+            )
+        ),
+        LevelDefinition(
+            id = "s5_l6",
+            seasonId = "s5",
+            stageNumber = 6,
+            titleFa = "پیکو پارک نهایی ۲",
+            hintFa = "آزمون افسانه‌ای: طناب، ناظر، نوار نقاله، پورتال توپ و غول — همه را یکجا و در مهلت زمانی!",
+            worldWidth = 2540f,
+            spawnX = 70f,
+            spawnY = 540f,
+            keyX = 2320f,
+            keyY = 570f,
+            doorX = 2440f,
+            doorY = 538f,
+            tetherMaxDist = 200f,
+            timeLimitMs = 90000L,
+            rewardCoins = 75,
+            darkMode = DarkModeDef(
+                alwaysDark = false,
+                watcherCycle = true,
+                darkDurationMs = 2600L,
+                warningMs = 600L,
+                lightDurationMs = 1500L
+            ),
+            platforms = listOf(
+                PlatformDef("f1", 0f, 620f, 380f, 100f),
+                PlatformDef("conv_fin", 420f, 560f, 320f, 26f, PlatformType.CONVEYOR, beltSpeed = 120f),
+                PlatformDef("isl_fin", 820f, 500f, 200f, 26f),
+                PlatformDef("shelf_fin", 1260f, 470f, 240f, 26f),
+                PlatformDef("f2", 1560f, 620f, 980f, 100f)
+            ),
+            portals = listOf(
+                PortalPairDef("port_fin2", ax = 1060f, ay = 540f, bx = 1300f, by = 420f, colorHex = 0xFF8338ECL)
+            ),
+            scalePads = listOf(
+                ScalePadDef("sp_giant_fin", 1700f, 598f, targetScale = 1.45f)
+            ),
+            balls = listOf(
+                BallDef("ball_fin2", 200f, 550f, radius = 24f, bounciness = 0.74f, colorHex = 0xFF00BBF9L)
+            ),
+            ballGoals = listOf(
+                BallGoalDef("goal_fin2", 1340f, 414f, width = 76f, height = 56f, targetGateIds = listOf("gate_fin2"), colorHex = 0xFF2EC4B6L)
+            ),
+            boxes = listOf(
+                PushBoxDef("bx_fin2", 1820f, 558f, width = 62f, height = 62f, requiredPlayers = 2)
+            ),
+            buttons = listOf(
+                ButtonDef("b_fin2", 2120f, 608f, width = 80f, requiredPlayers = 2, isToggle = true, disablesHazardIds = listOf("las_fin2"), colorHex = 0xFFFF595EL)
+            ),
+            gates = listOf(
+                GateDef("gate_fin2", 1620f, 440f, 28f, 180f, startsOpen = false, isBridge = false, colorHex = 0xFF2EC4B6L)
+            ),
+            hazards = listOf(
+                HazardDef("sp_fin2", 420f, 680f, 1140f, 24f, HazardType.SPIKE),
+                HazardDef("las_fin2", 2220f, 400f, 18f, 220f, HazardType.LASER_V)
             )
         )
     )
